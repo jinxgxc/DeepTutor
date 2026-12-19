@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiUrl, wsUrl } from "@/lib/api";
+import { apiUrl, wsUrl } from "@/lib/api/api";
 import type { ProgressInfo } from "@/lib/knowledge-helpers";
 
 export type TaskKind = "create" | "upload" | "reindex";

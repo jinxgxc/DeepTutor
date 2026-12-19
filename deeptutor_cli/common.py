@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import contextmanager, nullcontext
 import json
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,31 @@ from rich.table import Table
 from deeptutor.app import DeepTutorApp, TurnRequest
 
 console = Console()
+
+
+def spinner_enabled(fmt: str = "rich") -> bool:
+    """Return True when an animated spinner is appropriate.
+
+    Disabled for JSON output (so machine-readable stdout stays clean) and for
+    non-interactive terminals (pipes, CI, CliRunner), where Rich would not
+    animate anyway.
+    """
+    return fmt != "json" and console.is_terminal
+
+
+@contextmanager
+def status_spinner(message: str, *, enabled: bool = True):
+    """Context manager showing a transient Rich status spinner.
+
+    When *enabled* is False (or the console is not a terminal), this is a no-op
+    context that produces no output or control characters.
+    """
+    if enabled and console.is_terminal:
+        with console.status(message, spinner="dots"):
+            yield
+    else:
+        with nullcontext():
+            yield
 
 
 def parse_config_items(items: list[str]) -> dict[str, Any]:

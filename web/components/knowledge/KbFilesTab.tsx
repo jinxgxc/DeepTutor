@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   knowledgeBaseFilePath,
   type KnowledgeBaseFile,
-} from "@/lib/knowledge-api";
+} from "@/lib/api/knowledge-api";
 import type { KnowledgeBase } from "@/lib/knowledge-helpers";
 import type { TaskState } from "@/hooks/useKnowledgeProgress";
 import type { FilePreviewSource } from "@/components/chat/preview/previewerFor";

@@ -1,7 +1,7 @@
 "use client";
 
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
-import type { Block } from "@/lib/book-types";
+import type { Block } from "@/lib/types/book-types";
 
 export interface CodeBlockProps {
   block: Block;

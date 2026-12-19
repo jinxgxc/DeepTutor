@@ -11,7 +11,7 @@ import {
   Replace,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { Block, BlockType } from "@/lib/book-types";
+import type { Block, BlockType } from "@/lib/types/book-types";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
 
 import TextBlock from "./TextBlock";

@@ -11,11 +11,11 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import {
   listNotebooks,
   type NotebookSummary as RealNotebookSummary,
-} from "@/lib/notebook-api";
+} from "@/lib/api/notebook-api";
 
 type RecordType =
   | "solve"

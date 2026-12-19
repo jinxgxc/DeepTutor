@@ -105,9 +105,11 @@ deeptutor chat [options]
 
 | 命令 | 说明 |
 |------|------|
+| `/help` | 显示命令列表 |
 | `/quit` | 退出 |
 | `/session` | 显示当前 session ID |
 | `/new` | 新建会话 |
+| `/regenerate`（别名 `/retry`） | 重新运行上一条消息 |
 | `/tool on\|off <name>` | 启用/关闭工具 |
 | `/cap <name>` | 切换 capability |
 | `/kb <name>\|none` | 切换知识库 |
@@ -115,6 +117,18 @@ deeptutor chat [options]
 | `/notebook add <ref>\|clear` | 管理笔记本引用 |
 | `/refs` | 查看当前设置 |
 | `/config show\|set\|clear` | 管理 capability 配置 |
+| `/multiline on\|off` | 切换多行输入（多行模式下 Esc+Enter 提交） |
+
+### REPL 交互增强
+
+REPL 基于 `prompt_toolkit`，提供：
+
+- **持久化历史** — ↑/↓ 翻阅历史输入，`Ctrl-R` 反向搜索（跨会话保存于 `data/user/cli_history`）
+- **命令自动补全** — 输入 `/` 后按 `Tab` 补全命令；`/tool`、`/cap` 等子参数按实时工具/能力列表补全
+- **输入建议** — 根据历史记录自动给出灰色提示
+- **多行输入** — `/multiline on` 后可编写多行消息
+
+> 在非交互式环境（管道、CI）下自动降级为普通输入，行为与原先一致。
 
 ---
 
@@ -129,6 +143,8 @@ deeptutor serve [--host 0.0.0.0] [--port 8001] [--reload]
 ## 资源管理命令
 
 ### `kb` — 知识库
+
+> 耗时操作（建库、导入、检索）会显示进度指示动画；`--format json` 与非交互式（管道/CI）环境下自动关闭以保证输出干净。
 
 ```bash
 deeptutor kb list                                # 列出所有知识库

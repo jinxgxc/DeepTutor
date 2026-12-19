@@ -2,7 +2,7 @@
 
 import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { Block } from "@/lib/book-types";
+import type { Block } from "@/lib/types/book-types";
 
 export interface PlaceholderBlockProps {
   block: Block;

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronRight, Sparkles, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { Block } from "@/lib/book-types";
+import type { Block } from "@/lib/types/book-types";
 
 interface Suggestion {
   topic?: string;

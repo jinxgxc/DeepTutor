@@ -5,8 +5,8 @@ import {
   isChoiceQuizQuestion,
   normalizeQuizQuestionType,
   resolveChoiceAnswerKey,
-} from "../lib/quiz-question-type";
-import { extractQuizQuestions } from "../lib/quiz-types";
+} from "../lib/types/quiz-question-type";
+import { extractQuizQuestions } from "../lib/types/quiz-types";
 
 test("normalizeQuizQuestionType maps legacy choice aliases to choice", () => {
   assert.equal(normalizeQuizQuestionType("choice"), "choice");

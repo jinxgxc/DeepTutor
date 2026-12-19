@@ -10,7 +10,7 @@ import {
   Star,
   Upload,
 } from "lucide-react";
-import type { KnowledgeUploadPolicy } from "@/lib/knowledge-api";
+import type { KnowledgeUploadPolicy } from "@/lib/api/knowledge-api";
 import {
   formatKnowledgeTimestamp,
   type KnowledgeBase,

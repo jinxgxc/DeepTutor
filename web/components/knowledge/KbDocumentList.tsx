@@ -13,7 +13,7 @@ import { invalidateClientCache } from "@/lib/client-cache";
 import {
   listKnowledgeBaseFiles,
   type KnowledgeBaseFile,
-} from "@/lib/knowledge-api";
+} from "@/lib/api/knowledge-api";
 import { docIconFor, formatBytes } from "@/lib/doc-attachments";
 
 interface KbDocumentListProps {

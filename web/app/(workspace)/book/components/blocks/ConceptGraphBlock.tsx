@@ -6,7 +6,7 @@ import { Compass } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
-import type { Block, ConceptGraph } from "@/lib/book-types";
+import type { Block, ConceptGraph } from "@/lib/types/book-types";
 
 export interface ConceptGraphBlockProps {
   block: Block;

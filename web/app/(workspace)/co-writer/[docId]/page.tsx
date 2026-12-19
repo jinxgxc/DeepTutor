@@ -41,12 +41,12 @@ import {
   Workflow,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { apiUrl } from "@/lib/api";
-import { listKnowledgeBases } from "@/lib/knowledge-api";
+import { apiUrl } from "@/lib/api/api";
+import { listKnowledgeBases } from "@/lib/api/knowledge-api";
 import {
   getCoWriterDocument,
   updateCoWriterDocument,
-} from "@/lib/co-writer-api";
+} from "@/lib/api/co-writer-api";
 import { notifyCoWriterChanged } from "@/lib/co-writer-events";
 import SaveToNotebookModal, {
   type NotebookSavePayload,

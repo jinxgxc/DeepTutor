@@ -22,6 +22,8 @@ from deeptutor.services.path_service import get_path_service
 from deeptutor.services.rag.factory import DEFAULT_PROVIDER
 from deeptutor.services.rag.file_routing import FileTypeRouter
 
+from .common import spinner_enabled, status_spinner
+
 console = Console()
 
 
@@ -100,17 +102,28 @@ def register(app: typer.Typer) -> None:
         table.add_column("RAG Provider")
         table.add_column("Default")
 
-        for name in kb_names:
-            info = mgr.get_info(name)
-            stats = info.get("statistics", {})
-            metadata = info.get("metadata", {})
-            table.add_row(
-                name,
-                str(info.get("status", "unknown")),
-                str(stats.get("raw_documents", 0)),
-                str(metadata.get("rag_provider", stats.get("rag_provider", DEFAULT_PROVIDER))),
-                "yes" if info.get("is_default") else "",
-            )
+        with status_spinner("Loading knowledge bases…", enabled=spinner_enabled(fmt)):
+            rows = []
+            for name in kb_names:
+                info = mgr.get_info(name)
+                stats = info.get("statistics", {})
+                metadata = info.get("metadata", {})
+                rows.append(
+                    (
+                        name,
+                        str(info.get("status", "unknown")),
+                        str(stats.get("raw_documents", 0)),
+                        str(
+                            metadata.get(
+                                "rag_provider", stats.get("rag_provider", DEFAULT_PROVIDER)
+                            )
+                        ),
+                        "yes" if info.get("is_default") else "",
+                    )
+                )
+
+        for row in rows:
+            table.add_row(*row)
 
         console.print(table)
 
@@ -170,14 +183,18 @@ def register(app: typer.Typer) -> None:
         from deeptutor.knowledge.initializer import initialize_knowledge_base
 
         try:
-            asyncio.run(
-                initialize_knowledge_base(
-                    kb_name=name,
-                    source_files=doc_paths,
-                    base_dir=str(mgr.base_dir),
-                    skip_extract=True,
+            with status_spinner(
+                f"Indexing {len(doc_paths)} document(s) into '{name}'…",
+                enabled=spinner_enabled(),
+            ):
+                asyncio.run(
+                    initialize_knowledge_base(
+                        kb_name=name,
+                        source_files=doc_paths,
+                        base_dir=str(mgr.base_dir),
+                        skip_extract=True,
+                    )
                 )
-            )
         except Exception as exc:
             console.print(f"[red]KB creation failed: {exc}[/]")
             raise typer.Exit(code=1) from exc
@@ -209,14 +226,18 @@ def register(app: typer.Typer) -> None:
         from deeptutor.knowledge.add_documents import add_documents
 
         try:
-            processed_count = asyncio.run(
-                add_documents(
-                    kb_name=name,
-                    source_files=doc_paths,
-                    base_dir=str(mgr.base_dir),
-                    allow_duplicates=False,
+            with status_spinner(
+                f"Indexing {len(doc_paths)} document(s) into '{name}'…",
+                enabled=spinner_enabled(),
+            ):
+                processed_count = asyncio.run(
+                    add_documents(
+                        kb_name=name,
+                        source_files=doc_paths,
+                        base_dir=str(mgr.base_dir),
+                        allow_duplicates=False,
+                    )
                 )
-            )
         except Exception as exc:
             console.print(f"[red]Document upload failed: {exc}[/]")
             raise typer.Exit(code=1) from exc
@@ -265,14 +286,15 @@ def register(app: typer.Typer) -> None:
             raise typer.Exit(code=1)
 
         try:
-            result = asyncio.run(
-                rag_search(
-                    query=query,
-                    kb_name=name,
-                    mode=mode,
-                    kb_base_dir=str(mgr.base_dir),
+            with status_spinner(f"Searching '{name}'…", enabled=spinner_enabled(fmt)):
+                result = asyncio.run(
+                    rag_search(
+                        query=query,
+                        kb_name=name,
+                        mode=mode,
+                        kb_base_dir=str(mgr.base_dir),
+                    )
                 )
-            )
         except Exception as exc:
             console.print(f"[red]Search failed: {exc}[/]")
             raise typer.Exit(code=1) from exc

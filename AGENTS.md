@@ -46,14 +46,24 @@ Multi-step agent pipelines that take over the conversation:
 | `chat`           | responding (default, tool-augmented)           |
 | `deep_solve`     | planning → reasoning → writing                 |
 | `deep_question`  | ideation → evaluation → generation → validation |
+| `deep_research`  | rephrase → decompose → research → report        |
+| `math_animator`  | analysis → design → codegen → render (Manim)    |
+| `visualize`      | analyzing → generating → reviewing (SVG/Chart.js/Mermaid/HTML) |
+
+All capabilities are registered as built-ins in
+`deeptutor/runtime/bootstrap/builtin_capabilities.py`. Each implements an
+"answer now" fast-path (`deeptutor/capabilities/_answer_now.py`) that skips
+early stages and synthesizes a result directly.
 
 ### Playground Plugins
 
-Extended features in `deeptutor/plugins/`:
+Extended features authored under `deeptutor/plugins/<name>/` and discovered at
+runtime (see Plugin Development below). A reference example ships in
+`deeptutor/plugins/hello_world/`.
 
 | Plugin            | Type       | Description                          |
 | ----------------- | ---------- | ------------------------------------ |
-| `deep_research`   | playground | Multi-agent research + reporting     |
+| `hello_world`     | playground | Reference example (greeting pipeline) |
 
 ## CLI Usage
 
@@ -97,19 +107,37 @@ deeptutor serve --port 8001
 | `deeptutor/runtime/mode.py`         | RunMode (CLI vs SERVER)              |
 | `deeptutor/capabilities/`           | Built-in capability wrappers         |
 | `deeptutor/tools/builtin/`          | Built-in tool wrappers               |
-| `deeptutor/plugins/`                | Playground plugins                   |
-| `deeptutor/plugins/loader.py`       | Plugin discovery from manifest.yaml  |
+| `deeptutor/plugins/`                | Directory-based playground plugins   |
+| `deeptutor/plugins/loader.py`       | Plugin discovery (dir + entry points)|
+| `deeptutor/plugins/manifest.py`     | PluginManifest model & validation    |
 | `deeptutor_cli/main.py`             | Typer CLI entry point                |
 | `deeptutor/api/routers/unified_ws.py` | Unified WebSocket endpoint         |
 
 ## Plugin Development
 
-Create a directory under `deeptutor/plugins/<name>/` with:
+Scaffold a new plugin with the CLI:
+
+```bash
+deeptutor plugin new my_plugin   # creates deeptutor/plugins/my_plugin/
+deeptutor plugin list            # shows tools, capabilities, and plugins
+```
+
+Or create a directory under `deeptutor/plugins/<name>/` manually with:
 
 ```
-manifest.yaml     # name, version, type, description, stages
-capability.py     # class extending BaseCapability
+manifest.yaml     # name, version, type, description, stages, entry
+capability.py     # class extending BaseCapability (or tool.py -> BaseTool)
 ```
+
+Plugins are discovered two ways:
+
+1. **Directory discovery** — any `deeptutor/plugins/*/manifest.yaml`.
+2. **Entry points** — installed packages registering the `deeptutor.plugins`
+   group (each entry point loads to a `PluginManifest` or convertible dict).
+   Directory plugins take priority over entry-point plugins of the same name.
+
+A `type: playground`/`capability` plugin resolves to a `BaseCapability` from its
+`entry` module; a `type: tool` plugin resolves to a `BaseTool` from `tool.py`.
 
 Minimal `manifest.yaml`:
 ```yaml
@@ -118,6 +146,7 @@ version: 0.1.0
 type: playground
 description: "My custom plugin"
 stages: [step1, step2]
+entry: capability.py
 ```
 
 Minimal `capability.py`:

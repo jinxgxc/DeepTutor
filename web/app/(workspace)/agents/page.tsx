@@ -21,8 +21,9 @@ import {
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import dynamic from "next/dynamic";
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import ModelSelector from "@/components/chat/home/ModelSelector";
+import { useConfirm } from "@/context/ConfirmContext";
 import {
   listLLMOptions,
   sameLLMSelection,
@@ -874,6 +875,7 @@ function BotsTab({
   router: ReturnType<typeof useRouter>;
 }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
 
@@ -1042,15 +1044,15 @@ function BotsTab({
 
   const destroyBot = useCallback(
     async (bid: string, name: string) => {
-      if (
-        !window.confirm(
-          t('Permanently delete "{{name}}" ({{id}})? This cannot be undone.', {
-            name,
-            id: bid,
-          }),
-        )
-      )
-        return;
+      const ok = await confirm({
+        title: t('Permanently delete "{{name}}" ({{id}})? This cannot be undone.', {
+          name,
+          id: bid,
+        }),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       const res = await fetch(apiUrl(`/api/v1/tutorbot/${bid}/destroy`), {
         method: "DELETE",
       });
@@ -1059,7 +1061,7 @@ function BotsTab({
         await onReload();
       }
     },
-    [onReload, onToast, t],
+    [confirm, onReload, onToast, t],
   );
 
   return (
@@ -1896,6 +1898,7 @@ function SoulsTab({
   onToast: (msg: string) => void;
 }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const [editing, setEditing] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1975,8 +1978,13 @@ function SoulsTab({
 
   const deleteSoul = useCallback(
     async (soul: SoulTemplate) => {
-      if (!window.confirm(t('Delete soul "{{name}}"?', { name: soul.name })))
-        return;
+      const ok = await confirm({
+        title: t('Delete soul "{{name}}"?', { name: soul.name }),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       const res = await fetch(apiUrl(`/api/v1/tutorbot/souls/${soul.id}`), {
         method: "DELETE",
       });
@@ -1986,7 +1994,7 @@ function SoulsTab({
         await onReload();
       }
     },
-    [editing, onReload, onToast, t],
+    [confirm, editing, onReload, onToast, t],
   );
 
   const handleKeyDown = useCallback(

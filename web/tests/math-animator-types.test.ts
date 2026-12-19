@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractMathAnimatorResult } from "../lib/math-animator-types";
+import { extractMathAnimatorResult } from "../lib/types/math-animator-types";
 
 test("extractMathAnimatorResult ignores generic response-only payloads", () => {
   assert.equal(

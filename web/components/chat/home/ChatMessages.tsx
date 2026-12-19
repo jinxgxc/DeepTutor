@@ -23,11 +23,11 @@ import type {
   MessageAttachment,
   MessageRequestSnapshot,
 } from "@/context/UnifiedChatContext";
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import { docIconFor } from "@/lib/doc-attachments";
-import { extractMathAnimatorResult } from "@/lib/math-animator-types";
-import { extractQuizQuestions } from "@/lib/quiz-types";
-import { extractVisualizeResult } from "@/lib/visualize-types";
+import { extractMathAnimatorResult } from "@/lib/types/math-animator-types";
+import { extractQuizQuestions } from "@/lib/types/quiz-types";
+import { extractVisualizeResult } from "@/lib/types/visualize-types";
 import type { StreamEvent } from "@/lib/unified-ws";
 import { hasVisibleMarkdownContent } from "@/lib/markdown-display";
 import type { SelectedBookReference } from "@/lib/book-references";
@@ -316,7 +316,10 @@ const UserMessage = memo(function UserMessage({
   if (msg.content.startsWith("[Quiz Performance]")) return null;
 
   return (
-    <div key={`${msg.role}-${index}`} className="flex justify-end">
+    <div
+      key={`${msg.role}-${index}`}
+      className="flex justify-end animate-in fade-in slide-in-from-bottom-2"
+    >
       <div className="max-w-[75%] space-y-1.5">
         <div className="flex justify-end pr-1">
           <span className="text-[10px] tracking-wide text-[var(--muted-foreground)]">
@@ -796,7 +799,7 @@ export const ChatMessageList = memo(function ChatMessageList({
         })();
 
         return (
-          <div key={`${msg.role}-${i}`} className="w-full">
+          <div key={`${msg.role}-${i}`} className="w-full animate-in fade-in">
             <AssistantMessage
               msg={msg}
               isStreaming={isActiveAssistant}

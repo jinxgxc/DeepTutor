@@ -16,7 +16,7 @@ import {
   listNotebookEntries,
   type NotebookCategory,
   type NotebookEntry,
-} from "@/lib/notebook-api";
+} from "@/lib/api/notebook-api";
 
 export interface SelectedQuestionEntry {
   id: number;

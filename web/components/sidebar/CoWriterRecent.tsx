@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   listCoWriterDocuments,
   type CoWriterDocumentSummary,
-} from "@/lib/co-writer-api";
+} from "@/lib/api/co-writer-api";
 import { subscribeCoWriterChanges } from "@/lib/co-writer-events";
 
 function relativeTime(seconds: number): string {
@@ -33,7 +33,12 @@ export function CoWriterRecent({
   const [docs, setDocs] = useState<CoWriterDocumentSummary[]>([]);
   const pathname = usePathname();
   const limitRef = useRef(limit);
-  limitRef.current = limit;
+
+  // Keep the latest `limit` in a ref via an effect (never during render) so
+  // `refresh` can stay referentially stable.
+  useEffect(() => {
+    limitRef.current = limit;
+  }, [limit]);
 
   const refresh = useCallback(async () => {
     try {

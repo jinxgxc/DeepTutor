@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { Check, Copy, Download, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { docIconFor, formatBytes } from "@/lib/doc-attachments";
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import {
   type FilePreviewSource,
   previewKindFor,

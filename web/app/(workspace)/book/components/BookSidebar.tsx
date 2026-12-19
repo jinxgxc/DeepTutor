@@ -10,7 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { Book, Page } from "@/lib/book-types";
+import type { Book, Page } from "@/lib/types/book-types";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Queued",

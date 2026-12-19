@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
-import type { QuizQuestion } from "@/lib/quiz-types";
+import type { QuizQuestion } from "@/lib/types/quiz-types";
 
 export interface FollowupMessage {
   role: "user" | "assistant" | "system";

@@ -1,0 +1,9 @@
+name: hello_world
+version: 0.1.0
+type: playground
+description: "Reference example plugin — greets the user across two stages."
+author: DeepTutor
+stages:
+  - greeting
+  - responding
+entry: capability.py

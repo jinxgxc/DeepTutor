@@ -29,7 +29,8 @@ import {
   updateNotebookEntry,
   type NotebookCategory,
   type NotebookEntry,
-} from "@/lib/notebook-api";
+} from "@/lib/api/notebook-api";
+import { useConfirm } from "@/context/ConfirmContext";
 
 const MarkdownRenderer = dynamic(
   () => import("@/components/common/MarkdownRenderer"),
@@ -40,6 +41,7 @@ type FilterMode = "all" | "bookmarked" | "wrong";
 
 export default function NotebookPage() {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const [items, setItems] = useState<NotebookEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -118,7 +120,13 @@ export default function NotebookPage() {
 
   const handleDelete = useCallback(
     async (item: NotebookEntry) => {
-      if (!window.confirm(t("Delete this entry?"))) return;
+      const ok = await confirm({
+        title: t("Delete this entry?"),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       setPendingId(item.id);
       try {
         await deleteNotebookEntry(item.id);
@@ -129,7 +137,7 @@ export default function NotebookPage() {
       }
       setPendingId(null);
     },
-    [t],
+    [confirm, t],
   );
 
   const handleRemoveFromCategory = useCallback(
@@ -172,7 +180,13 @@ export default function NotebookPage() {
 
   const handleDeleteCategory = useCallback(
     async (catId: number) => {
-      if (!window.confirm(t("Delete this category?"))) return;
+      const ok = await confirm({
+        title: t("Delete this category?"),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       try {
         await deleteCategory(catId);
         if (activeCategoryId === catId) setActiveCategoryId(null);
@@ -181,7 +195,7 @@ export default function NotebookPage() {
         /* ignore */
       }
     },
-    [activeCategoryId, loadCategories, t],
+    [activeCategoryId, confirm, loadCategories, t],
   );
 
   const FILTERS: { mode: FilterMode; label: string }[] = [

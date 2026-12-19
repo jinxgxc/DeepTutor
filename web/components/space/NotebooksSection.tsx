@@ -19,12 +19,14 @@ import {
   Trash2,
 } from "lucide-react";
 import SpaceSectionHeader from "@/components/space/SpaceSectionHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { useConfirm } from "@/context/ConfirmContext";
 import {
   createNotebook,
   deleteNotebook,
   getNotebook,
   listNotebooks,
-} from "@/lib/notebook-api";
+} from "@/lib/api/notebook-api";
 
 const MarkdownRenderer = dynamic(
   () => import("@/components/common/MarkdownRenderer"),
@@ -59,6 +61,7 @@ interface NotebookDetail extends NotebookInfo {
 export default function NotebooksSection() {
   const { t } = useTranslation();
   const router = useRouter();
+  const confirm = useConfirm();
 
   const [notebooks, setNotebooks] = useState<NotebookInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -150,7 +153,13 @@ export default function NotebooksSection() {
   };
 
   const handleDelete = async (notebookId: string, name: string) => {
-    if (!window.confirm(t('Delete notebook "{{name}}"?', { name }))) return;
+    const ok = await confirm({
+      title: t('Delete notebook "{{name}}"?', { name }),
+      message: t("This action cannot be undone."),
+      confirmLabel: t("Delete"),
+      destructive: true,
+    });
+    if (!ok) return;
     await deleteNotebook(notebookId);
     if (selectedId === notebookId) {
       setSelectedId(null);
@@ -469,9 +478,10 @@ export default function NotebooksSection() {
                     })}
 
                     {!selected.records?.length && (
-                      <div className="px-6 py-12 text-center text-[13px] text-[var(--muted-foreground)]">
-                        {t("This notebook is empty for now.")}
-                      </div>
+                      <EmptyState
+                        icon={<NotebookPen />}
+                        title={t("This notebook is empty for now.")}
+                      />
                     )}
                   </div>
                 </div>

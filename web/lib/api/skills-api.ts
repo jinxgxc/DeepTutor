@@ -1,4 +1,4 @@
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import { invalidateClientCache, withClientCache } from "@/lib/client-cache";
 
 const SKILLS_CACHE_PREFIX = "skills:";

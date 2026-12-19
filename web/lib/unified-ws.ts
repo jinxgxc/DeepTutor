@@ -10,7 +10,7 @@
  * - resume_from after reconnection to continue a streaming turn
  */
 
-import { wsUrl } from "./api";
+import { wsUrl } from "./api/api";
 
 // ---- StreamEvent types (mirror Python StreamEventType) ----
 

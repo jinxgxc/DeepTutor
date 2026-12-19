@@ -9,7 +9,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { Block, BlockType, Page } from "@/lib/book-types";
+import type { Block, BlockType, Page } from "@/lib/types/book-types";
 import BlockRenderer from "./blocks/BlockRenderer";
 import PageOutlineNav from "./PageOutlineNav";
 

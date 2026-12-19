@@ -12,6 +12,7 @@ import typer
 from deeptutor.app import DeepTutorApp, TurnRequest
 
 from .common import console, maybe_run, regenerate_and_render, run_turn_and_render
+from .repl_prompt import CommandSpec, ReplPrompt, _static, suggest_command
 
 
 @dataclass
@@ -24,6 +25,59 @@ class ChatState:
     notebook_references: list[dict[str, Any]] = field(default_factory=list)
     history_references: list[str] = field(default_factory=list)
     config: dict[str, Any] = field(default_factory=dict)
+    multiline: bool = False
+
+
+def _tool_names() -> list[str]:
+    """Live tool names for completion (best-effort)."""
+    try:
+        from deeptutor.runtime.registry.tool_registry import get_tool_registry
+
+        return sorted(get_tool_registry().list_tools())
+    except Exception:
+        return []
+
+
+def _capability_names() -> list[str]:
+    """Live capability names for completion (best-effort)."""
+    try:
+        from deeptutor.runtime.registry.capability_registry import get_capability_registry
+
+        return sorted(get_capability_registry().list_capabilities())
+    except Exception:
+        return []
+
+
+# Single source of truth for slash commands: drives the help panel, the
+# completer, and the unknown-command suggestion list.
+COMMAND_SPECS: list[CommandSpec] = [
+    CommandSpec("/help", "Show this command list."),
+    CommandSpec("/quit", "Exit the REPL."),
+    CommandSpec("/session", "Show the current session id."),
+    CommandSpec("/new", "Start a fresh chat context."),
+    CommandSpec("/regenerate", "Re-run the last user message."),
+    CommandSpec("/retry", "Alias for /regenerate."),
+    CommandSpec("/tool", "Enable/disable a tool.", [_static("on", "off"), _tool_names]),
+    CommandSpec("/cap", "Switch capability.", [_capability_names]),
+    CommandSpec("/kb", "Set knowledge base (or 'none').", [_static("none")]),
+    CommandSpec("/history", "Manage history refs.", [_static("add", "clear")]),
+    CommandSpec("/notebook", "Manage notebook refs.", [_static("add", "clear")]),
+    CommandSpec("/refs", "Show current references/state."),
+    CommandSpec("/config", "Inspect/modify config.", [_static("show", "set", "clear")]),
+    CommandSpec("/multiline", "Toggle multi-line input.", [_static("on", "off")]),
+]
+
+_COMMAND_NAMES = [spec.name for spec in COMMAND_SPECS]
+
+
+def _help_panel() -> Panel:
+    lines = ["[bold]DeepTutor CLI[/]", "Type a message to chat. Commands:"]
+    for spec in COMMAND_SPECS:
+        lines.append(f"  [cyan]{spec.name}[/] — {spec.description}")
+    lines.append("")
+    lines.append("[dim]History: ↑/↓ to recall, Ctrl-R to search.[/]")
+    lines.append("[dim]Tab to complete commands. In /multiline mode, Esc+Enter submits.[/]")
+    return Panel("\n".join(lines), title="deeptutor chat")
 
 
 def register(app: typer.Typer) -> None:
@@ -73,26 +127,14 @@ async def _chat_repl(state: ChatState) -> None:
             preferences.get("history_references") or state.history_references
         )
 
-    console.print(
-        Panel(
-            "[bold]DeepTutor CLI[/]\n"
-            "Type a message to chat. Commands:\n"
-            "  /quit  /session  /new\n"
-            "  /regenerate (alias /retry) — re-run the last user message\n"
-            "  /tool on|off <name>\n"
-            "  /cap <name>\n"
-            "  /kb <name>|none\n"
-            "  /history add <id> | /history clear\n"
-            "  /notebook add <ref> | /notebook clear\n"
-            "  /refs  /config show|set|clear",
-            title="deeptutor chat",
-        )
-    )
+    console.print(_help_panel())
     _print_state(state)
+
+    prompt = _build_prompt()
 
     while True:
         try:
-            user_input = console.input("[bold green]You>[/] ").strip()
+            user_input = prompt.read("[bold green]You>[/] ", multiline=state.multiline).strip()
         except (EOFError, KeyboardInterrupt):
             console.print()
             break
@@ -135,11 +177,26 @@ async def _chat_repl(state: ChatState) -> None:
         state.session_id = str(session["id"])
 
 
+def _build_prompt() -> ReplPrompt:
+    """Construct the REPL prompt with persistent history (best-effort)."""
+    history_path: str | None = None
+    try:
+        from deeptutor.services.path_service import get_path_service
+
+        history_path = str(get_path_service().get_cli_history_file())
+    except Exception:
+        history_path = None
+    return ReplPrompt(COMMAND_SPECS, history_path=history_path)
+
+
 def _apply_command(raw: str, state: ChatState) -> bool:
     parts = raw.split()
     command = parts[0].lower()
     if command == "/quit":
         return False
+    if command == "/help":
+        console.print(_help_panel())
+        return True
     if command == "/session":
         console.print(f"session={state.session_id or '(new)'}")
         return True
@@ -194,7 +251,21 @@ def _apply_command(raw: str, state: ChatState) -> bool:
         _print_state(state)
         return True
 
-    console.print("[dim]Unknown command.[/]")
+    if command == "/multiline" and len(parts) >= 2:
+        value = parts[1].lower()
+        if value == "on":
+            state.multiline = True
+            console.print("[dim]Multi-line input on. Esc+Enter submits.[/]")
+        elif value == "off":
+            state.multiline = False
+            console.print("[dim]Multi-line input off.[/]")
+        return True
+
+    suggestion = suggest_command(command, _COMMAND_NAMES)
+    if suggestion:
+        console.print(f"[dim]Unknown command. Did you mean [cyan]{suggestion}[/]? Try /help.[/]")
+    else:
+        console.print("[dim]Unknown command. Type /help for the command list.[/]")
     return True
 
 

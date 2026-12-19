@@ -5,16 +5,18 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { SidebarShell } from "@/components/sidebar/SidebarShell";
 import { useUnifiedChat } from "@/context/UnifiedChatContext";
+import { useConfirm } from "@/context/ConfirmContext";
 import {
   deleteSession,
   listSessions,
   updateSessionTitle,
   type SessionSummary,
-} from "@/lib/session-api";
+} from "@/lib/api/session-api";
 
 export default function WorkspaceSidebar() {
   const { t } = useTranslation();
   const router = useRouter();
+  const confirm = useConfirm();
   const {
     newSession,
     selectedSessionId,
@@ -97,7 +99,13 @@ export default function WorkspaceSidebar() {
 
   const handleDeleteSession = useCallback(
     async (sessionId: string) => {
-      if (!window.confirm(t("Delete this chat history?"))) return;
+      const ok = await confirm({
+        title: t("Delete this chat history?"),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       await deleteSession(sessionId);
       setSessions((prev) =>
         prev.filter((session) => session.session_id !== sessionId),
@@ -107,7 +115,7 @@ export default function WorkspaceSidebar() {
         router.push("/chat");
       }
     },
-    [newSession, router, selectedSessionId, t],
+    [confirm, newSession, router, selectedSessionId, t],
   );
 
   return (

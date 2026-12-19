@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import Modal from "@/components/common/Modal";
+import Button from "@/components/ui/Button";
 import type {
   KnowledgeUploadPolicy,
   RagProviderSummary,
-} from "@/lib/knowledge-api";
+} from "@/lib/api/knowledge-api";
 import { validateFiles } from "@/lib/knowledge-helpers";
 import FileDropZone from "./FileDropZone";
 
@@ -83,27 +84,24 @@ export default function CreateKbModal({
       closeOnEscape={!submitting}
       footer={
         <div className="flex items-center justify-end gap-2">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-md px-3 py-1.5 text-[12.5px] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-40"
           >
             {t("Cancel")}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => void handleCreate()}
             disabled={!canSubmit}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            loading={submitting}
+            icon={!submitting ? <Plus size={14} /> : undefined}
           >
-            {submitting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Plus size={14} />
-            )}
             {t("Create")}
-          </button>
+          </Button>
         </div>
       }
     >

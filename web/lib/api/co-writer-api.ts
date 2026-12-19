@@ -1,4 +1,4 @@
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 
 const BASE = "/api/v1/co_writer";
 

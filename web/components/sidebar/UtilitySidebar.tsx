@@ -5,17 +5,19 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { SidebarShell } from "@/components/sidebar/SidebarShell";
 import { useAppShell } from "@/context/AppShellContext";
+import { useConfirm } from "@/context/ConfirmContext";
 import {
   deleteSession,
   listSessions,
   updateSessionTitle,
   type SessionSummary,
-} from "@/lib/session-api";
+} from "@/lib/api/session-api";
 
 export default function UtilitySidebar() {
   const { t } = useTranslation();
   const router = useRouter();
   const { activeSessionId, setActiveSessionId } = useAppShell();
+  const confirm = useConfirm();
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [loadingSessions, setLoadingSessions] = useState(false);
   const hasLoadedSessionsRef = useRef(false);
@@ -71,7 +73,13 @@ export default function UtilitySidebar() {
 
   const handleDeleteSession = useCallback(
     async (sessionId: string) => {
-      if (!window.confirm(t("Delete this chat history?"))) return;
+      const ok = await confirm({
+        title: t("Delete this chat history?"),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       await deleteSession(sessionId);
       setSessions((prev) =>
         prev.filter((session) => session.session_id !== sessionId),
@@ -80,7 +88,7 @@ export default function UtilitySidebar() {
         setActiveSessionId(null);
       }
     },
-    [activeSessionId, setActiveSessionId],
+    [activeSessionId, confirm, setActiveSessionId, t],
   );
 
   return (

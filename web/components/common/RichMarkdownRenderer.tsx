@@ -22,7 +22,7 @@ function MermaidLoading() {
   );
 }
 
-const LazyMermaid = dynamic(() => import("@/components/Mermaid"), {
+const LazyMermaid = dynamic(() => import("@/components/common/Mermaid"), {
   ssr: false,
   loading: () => <MermaidLoading />,
 });

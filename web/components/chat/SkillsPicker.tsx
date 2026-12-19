@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, Loader2, Search, Sparkles, Wand2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { listSkills, type SkillInfo } from "@/lib/skills-api";
+import { listSkills, type SkillInfo } from "@/lib/api/skills-api";
 
 export interface SkillsPickerSelection {
   auto: boolean;

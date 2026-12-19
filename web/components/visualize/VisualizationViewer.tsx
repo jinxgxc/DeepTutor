@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Code2, Copy, Check, ExternalLink, Maximize2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Mermaid } from "@/components/Mermaid";
+import { Mermaid } from "@/components/common/Mermaid";
+import { useToast } from "@/context/ToastContext";
 import { prepareIframeHtml } from "@/lib/iframe-html";
-import type { VisualizeResult } from "@/lib/visualize-types";
+import type { VisualizeResult } from "@/lib/types/visualize-types";
 
 function ChartJsRenderer({ config }: { config: string }) {
   const { t } = useTranslation();
@@ -125,16 +126,18 @@ function HtmlRenderer({ html }: { html: string }) {
 function SvgRenderer({ svg }: { svg: string }) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  const sanitizedSvg = useMemo(() => {
+  // Derive both the sanitized markup and any validation error during render —
+  // no state needed since they are pure functions of `svg`.
+  const { sanitizedSvg, error } = useMemo(() => {
     const trimmed = svg.trim();
     if (!trimmed.startsWith("<svg")) {
-      setError(t("Invalid SVG: does not start with <svg"));
-      return "";
+      return {
+        sanitizedSvg: "",
+        error: t("Invalid SVG: does not start with <svg"),
+      };
     }
-    setError(null);
-    return trimmed;
+    return { sanitizedSvg: trimmed, error: null as string | null };
   }, [svg, t]);
 
   if (error) {
@@ -178,6 +181,7 @@ export default function VisualizationViewer({
   result: VisualizeResult;
 }) {
   const { t } = useTranslation();
+  const toast = useToast();
   const [showCode, setShowCode] = useState(false);
   const [copied, setCopied] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -206,7 +210,8 @@ export default function VisualizationViewer({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* clipboard API may be unavailable */
+      // Clipboard API may be unavailable (insecure context / permissions).
+      toast.error(t("Failed to copy to clipboard"));
     }
   };
 

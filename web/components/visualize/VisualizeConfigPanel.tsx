@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import {
   summarizeVisualizeConfig,
   type VisualizeFormConfig,
-} from "@/lib/visualize-types";
+} from "@/lib/types/visualize-types";
 import {
   CollapsibleConfigSection,
   Field,

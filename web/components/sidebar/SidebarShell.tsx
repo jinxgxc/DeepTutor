@@ -6,43 +6,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode } from "react";
 import { useAppShell } from "@/context/AppShellContext";
 import {
-  BookOpen,
-  Bot,
   Github,
-  LayoutGrid,
-  Library,
-  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
-  PenLine,
   Plus,
-  Settings,
-  type LucideIcon,
+  Search,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import SessionList from "@/components/SessionList";
+import SessionList from "@/components/chat/SessionList";
 import { TutorBotRecent } from "@/components/sidebar/TutorBotRecent";
 import { VersionBadge } from "@/components/sidebar/VersionBadge";
-import type { SessionSummary } from "@/lib/session-api";
+import { useCommandPalette } from "@/context/CommandPaletteContext";
+import { PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav-items";
+import type { SessionSummary } from "@/lib/api/session-api";
 
-interface NavEntry {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-}
-
-const PRIMARY_NAV: NavEntry[] = [
-  { href: "/chat", label: "Chat", icon: MessageSquare },
-  { href: "/agents", label: "TutorBot", icon: Bot },
-  { href: "/co-writer", label: "Co-Writer", icon: PenLine },
-  { href: "/book", label: "Book", icon: Library },
-  { href: "/knowledge", label: "Knowledge", icon: BookOpen },
-  { href: "/space", label: "Space", icon: LayoutGrid },
-];
-
-const SECONDARY_NAV: NavEntry[] = [
-  { href: "/settings", label: "Settings", icon: Settings },
-];
 const DEFAULT_SESSION_VIEWPORT_CLASS_NAME = "max-h-[112px]";
 const GITHUB_REPO_URL = "https://github.com/HKUDS/DeepTutor";
 
@@ -74,6 +51,7 @@ export function SidebarShell({
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useTranslation();
+  const commandPalette = useCommandPalette();
   const { sidebarCollapsed: collapsed, setSidebarCollapsed: setCollapsed } =
     useAppShell();
 
@@ -221,10 +199,24 @@ export function SidebarShell({
       {/* Primary nav */}
       <nav className="px-2 pt-1">
         <div className="space-y-px">
+          {/* Command palette */}
+          <button
+            onClick={commandPalette.open}
+            aria-keyshortcuts="Meta+K Control+K"
+            aria-label={t("Open command palette")}
+            className="press mb-1 flex w-full items-center gap-2.5 rounded-lg border border-[var(--border)] px-3 py-2 text-[13px] text-[var(--muted-foreground)] transition-colors hover:bg-[var(--background)]/60 hover:text-[var(--foreground)]"
+          >
+            <Search size={15} strokeWidth={1.8} />
+            <span className="flex-1 text-left">{t("Search…")}</span>
+            <kbd className="rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px] font-medium">
+              ⌘K
+            </kbd>
+          </button>
+
           {/* New chat */}
           <button
             onClick={handleNewChat}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] text-[var(--muted-foreground)] transition-colors hover:bg-[var(--background)]/60 hover:text-[var(--foreground)]"
+            className="press flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] text-[var(--muted-foreground)] transition-colors hover:bg-[var(--background)]/60 hover:text-[var(--foreground)]"
           >
             <Plus size={16} strokeWidth={2} />
             <span>{t("New Chat")}</span>
@@ -243,7 +235,7 @@ export function SidebarShell({
               <div key={item.href}>
                 <Link
                   href={item.href}
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] transition-colors ${
+                  className={`press flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] transition-colors ${
                     active
                       ? "bg-[var(--background)]/70 font-medium text-[var(--foreground)]"
                       : "text-[var(--muted-foreground)] hover:bg-[var(--background)]/50 hover:text-[var(--foreground)]"
@@ -285,7 +277,7 @@ export function SidebarShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] transition-colors ${
+              className={`press flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] transition-colors ${
                 active
                   ? "bg-[var(--background)]/70 font-medium text-[var(--foreground)]"
                   : "text-[var(--muted-foreground)] hover:bg-[var(--background)]/50 hover:text-[var(--foreground)]"

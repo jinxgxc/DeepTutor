@@ -6,7 +6,7 @@ import {
   BookmarkCheck,
   Sparkles,
 } from "lucide-react";
-import type { Block } from "@/lib/book-types";
+import type { Block } from "@/lib/types/book-types";
 
 const VARIANT_STYLES: Record<
   string,

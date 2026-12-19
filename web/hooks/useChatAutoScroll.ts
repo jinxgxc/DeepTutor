@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { isNearBottom, NEAR_BOTTOM_THRESHOLD } from "@/lib/chat-scroll";
 
 interface AutoScrollOptions {
   hasMessages: boolean;
@@ -26,6 +27,9 @@ export function useChatAutoScroll({
   const shouldAutoScrollRef = useRef(true);
   const lastScrollTimeRef = useRef(0);
   const pendingRafRef = useRef(0);
+  // Reactive mirror of "is the viewport near the bottom", so the UI can show a
+  // jump-to-latest affordance when the user has scrolled up. Starts true.
+  const [isAtBottom, setIsAtBottom] = useState(true);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior) => {
     const container = containerRef.current;
@@ -34,6 +38,7 @@ export function useChatAutoScroll({
       top: container.scrollHeight,
       behavior,
     });
+    setIsAtBottom(true);
   }, []);
 
   useEffect(() => {
@@ -127,9 +132,14 @@ export function useChatAutoScroll({
   const handleScroll = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
-    const distanceFromBottom =
-      container.scrollHeight - container.scrollTop - container.clientHeight;
-    shouldAutoScrollRef.current = distanceFromBottom < 80;
+    const nearBottom = isNearBottom(
+      container.scrollHeight,
+      container.scrollTop,
+      container.clientHeight,
+      NEAR_BOTTOM_THRESHOLD,
+    );
+    shouldAutoScrollRef.current = nearBottom;
+    setIsAtBottom((prev) => (prev === nearBottom ? prev : nearBottom));
   }, []);
 
   return {
@@ -138,5 +148,6 @@ export function useChatAutoScroll({
     shouldAutoScrollRef,
     scrollToBottom,
     handleScroll,
+    isAtBottom,
   };
 }

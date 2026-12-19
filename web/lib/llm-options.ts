@@ -1,4 +1,4 @@
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import type { LLMSelection } from "@/lib/unified-ws";
 
 export interface LLMOption extends LLMSelection {

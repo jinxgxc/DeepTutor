@@ -9,7 +9,7 @@ import {
   deleteCoWriterDocument,
   listCoWriterDocuments,
   type CoWriterDocumentSummary,
-} from "@/lib/co-writer-api";
+} from "@/lib/api/co-writer-api";
 import { notifyCoWriterChanged } from "@/lib/co-writer-events";
 import { CO_WRITER_SAMPLE_TEMPLATE } from "./sampleTemplate";
 

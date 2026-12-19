@@ -1,4 +1,4 @@
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 
 // ── Real notebook system (file-backed under data/user/workspace/notebook) ──
 //

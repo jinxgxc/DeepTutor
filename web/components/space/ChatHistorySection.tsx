@@ -4,20 +4,22 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { History, Loader2, RefreshCw, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import SessionList from "@/components/SessionList";
+import SessionList from "@/components/chat/SessionList";
 import SpaceSectionHeader from "@/components/space/SpaceSectionHeader";
 import { useAppShell } from "@/context/AppShellContext";
+import { useConfirm } from "@/context/ConfirmContext";
 import {
   deleteSession,
   listSessions,
   updateSessionTitle,
   type SessionSummary,
-} from "@/lib/session-api";
+} from "@/lib/api/session-api";
 
 export default function ChatHistorySection() {
   const { t } = useTranslation();
   const router = useRouter();
   const { activeSessionId, setActiveSessionId } = useAppShell();
+  const confirm = useConfirm();
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -63,14 +65,20 @@ export default function ChatHistorySection() {
 
   const handleDelete = useCallback(
     async (sessionId: string) => {
-      if (!window.confirm(t("Delete this chat?"))) return;
+      const ok = await confirm({
+        title: t("Delete this chat?"),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       await deleteSession(sessionId);
       if (activeSessionId === sessionId) setActiveSessionId(null);
       setSessions((prev) =>
         prev.filter((session) => session.session_id !== sessionId),
       );
     },
-    [activeSessionId, setActiveSessionId, t],
+    [activeSessionId, confirm, setActiveSessionId, t],
   );
 
   return (

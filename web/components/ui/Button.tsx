@@ -28,26 +28,34 @@ const sizeStyles = {
   lg: "px-6 py-3 text-base",
 };
 
-export default function Button({
-  variant = "primary",
-  size = "md",
-  loading = false,
-  icon,
-  children,
-  className = "",
-  disabled,
-  ...props
-}: ButtonProps) {
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    variant = "primary",
+    size = "md",
+    loading = false,
+    icon,
+    children,
+    className = "",
+    disabled,
+    ...props
+  },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       className={`
+        press
         inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all
-        disabled:opacity-50 disabled:cursor-not-allowed
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]
+        focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]
+        disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100
         ${variantStyles[variant]}
         ${sizeStyles[size]}
         ${className}
       `}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       {...props}
     >
       {loading ? (
@@ -58,4 +66,6 @@ export default function Button({
       {children}
     </button>
   );
-}
+});
+
+export default Button;

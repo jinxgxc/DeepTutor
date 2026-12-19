@@ -5,7 +5,7 @@ import { Layers, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import NotebookSelector from "@/components/notebook/NotebookSelector";
 import { useNotebookSelection } from "@/components/notebook/useNotebookSelection";
-import type { SelectedRecord } from "@/lib/notebook-selection-types";
+import type { SelectedRecord } from "@/lib/types/notebook-selection-types";
 
 interface NotebookRecordPickerProps {
   open: boolean;

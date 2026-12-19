@@ -11,7 +11,6 @@ import {
   ClipboardList,
   ExternalLink,
   FolderOpen,
-  Loader2,
   MessageSquare,
   Pencil,
   Plus,
@@ -19,6 +18,8 @@ import {
   X,
 } from "lucide-react";
 import SpaceSectionHeader from "@/components/space/SpaceSectionHeader";
+import { LoadingState } from "@/components/ui/Spinner";
+import { useConfirm } from "@/context/ConfirmContext";
 import {
   createCategory,
   deleteCategory,
@@ -30,7 +31,7 @@ import {
   updateNotebookEntry,
   type NotebookCategory,
   type NotebookEntry,
-} from "@/lib/notebook-api";
+} from "@/lib/api/notebook-api";
 
 const MarkdownRenderer = dynamic(
   () => import("@/components/common/MarkdownRenderer"),
@@ -47,6 +48,7 @@ const FILTERS: { mode: FilterMode; label: string }[] = [
 
 export default function QuestionBankSection() {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const [items, setItems] = useState<NotebookEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -121,7 +123,13 @@ export default function QuestionBankSection() {
 
   const handleDelete = useCallback(
     async (item: NotebookEntry) => {
-      if (!window.confirm(t("Delete this entry?"))) return;
+      const ok = await confirm({
+        title: t("Delete this entry?"),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       setPendingId(item.id);
       try {
         await deleteNotebookEntry(item.id);
@@ -132,7 +140,7 @@ export default function QuestionBankSection() {
       }
       setPendingId(null);
     },
-    [t],
+    [confirm, t],
   );
 
   const handleRemoveFromCategory = useCallback(
@@ -175,7 +183,13 @@ export default function QuestionBankSection() {
 
   const handleDeleteCategory = useCallback(
     async (catId: number) => {
-      if (!window.confirm(t("Delete this category?"))) return;
+      const ok = await confirm({
+        title: t("Delete this category?"),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       try {
         await deleteCategory(catId);
         if (activeCategoryId === catId) setActiveCategoryId(null);
@@ -184,7 +198,7 @@ export default function QuestionBankSection() {
         /* ignore */
       }
     },
-    [activeCategoryId, loadCategoriesData, t],
+    [activeCategoryId, confirm, loadCategoriesData, t],
   );
 
   return (
@@ -359,7 +373,7 @@ export default function QuestionBankSection() {
       {/* Content */}
       {loading ? (
         <div className="flex min-h-[420px] items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
+          <LoadingState />
         </div>
       ) : errorMsg ? (
         <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-red-300 text-center dark:border-red-900">

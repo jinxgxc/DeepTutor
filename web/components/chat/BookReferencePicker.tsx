@@ -11,8 +11,8 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { bookApi } from "@/lib/book-api";
-import type { Book, BookDetail, Chapter, Page } from "@/lib/book-types";
+import { bookApi } from "@/lib/api/book-api";
+import type { Book, BookDetail, Chapter, Page } from "@/lib/types/book-types";
 import type {
   SelectedBookPage,
   SelectedBookReference,

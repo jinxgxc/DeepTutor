@@ -4,8 +4,8 @@ import { Download, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
-import { apiUrl } from "@/lib/api";
-import type { Block } from "@/lib/book-types";
+import { apiUrl } from "@/lib/api/api";
+import type { Block } from "@/lib/types/book-types";
 
 export interface AnimationBlockProps {
   block: Block;

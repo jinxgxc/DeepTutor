@@ -181,6 +181,18 @@
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
 }
 
 /* ─── Scrollbar ─── */
@@ -565,5 +577,88 @@
 @media (min-width: 1024px) {
   .chat-preview-shell[data-preview-open="true"] {
     padding-right: min(560px, 92vw);
+  }
+}
+
+/* ----- Overlay entrance animations --------------------------------------
+   Backs the `animate-in` / `fade-in` / `zoom-in-95` / `slide-in-from-bottom-2`
+   utility classes used by Modal, Toast, CommandPalette, and ConfirmDialog.
+   These were previously no-ops (no tailwindcss-animate plugin), so overlays
+   popped in with no motion. Modifiers compose via CSS custom properties into a
+   single `enter` keyframe (mirrors tailwindcss-animate's approach) so e.g.
+   `animate-in fade-in zoom-in-95` fades AND scales together.
+
+   IMPORTANT: the resting state is fully visible — the animation only affects
+   the first ~180ms of appearance, so disabling it (reduced motion, below)
+   never hides content. */
+@keyframes enter {
+  from {
+    opacity: var(--enter-opacity, 1);
+    transform: translate3d(0, var(--enter-translate-y, 0), 0)
+      scale(var(--enter-scale, 1));
+  }
+}
+
+.animate-in {
+  animation-name: enter;
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+.fade-in {
+  --enter-opacity: 0;
+}
+
+.zoom-in-95 {
+  --enter-scale: 0.95;
+}
+
+.slide-in-from-bottom-2 {
+  --enter-translate-y: 0.5rem;
+}
+
+/* ----- Press micro-interaction -------------------------------------------
+   Opt-in tactile feedback: elements scale down slightly while active (click /
+   tap), giving a responsive "press" feel. Reduced-motion-safe (the global
+   guard below collapses the transition; we also no-op the transform). */
+.press {
+  transition: transform 120ms ease;
+}
+
+.press:active {
+  transform: scale(0.97);
+}
+
+/* ----- Reduced motion ----------------------------------------------------
+   Honor the OS "Reduce Motion" setting (WCAG 2.3.3). Collapse all animation
+   and transition durations and stop decorative looping motion. Content stays
+   fully visible — we shorten durations rather than hide anything, so nothing
+   gets stuck in a pre-animation (opacity:0 / scaled / offset) state. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Decorative looping pulse: keep static and visible. */
+  .session-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Entrance utilities: render final state, no movement. */
+  .animate-in {
+    animation: none !important;
+  }
+
+  /* Press feedback: no scale under reduced motion. */
+  .press:active {
+    transform: none !important;
   }
 }

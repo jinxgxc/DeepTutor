@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import SpaceSectionHeader from "@/components/space/SpaceSectionHeader";
+import { useConfirm } from "@/context/ConfirmContext";
 import { isValidSkillName, slugifySkillName } from "@/lib/skill-slug";
 import {
   createSkill,
@@ -27,7 +28,7 @@ import {
   renameSkillTag,
   updateSkill,
   type SkillInfo,
-} from "@/lib/skills-api";
+} from "@/lib/api/skills-api";
 
 interface SkillEditorState {
   mode: "create" | "edit";
@@ -46,6 +47,7 @@ function normalizeTag(value: string): string {
 
 export default function SkillsSection() {
   const { t } = useTranslation();
+  const confirm = useConfirm();
 
   const [skills, setSkills] = useState<SkillInfo[]>([]);
   const [tagVocab, setTagVocab] = useState<string[]>([]);
@@ -214,7 +216,13 @@ export default function SkillsSection() {
 
   const handleDelete = useCallback(
     async (name: string) => {
-      if (!window.confirm(t('Delete skill "{{name}}"?', { name }))) return;
+      const ok = await confirm({
+        title: t('Delete skill "{{name}}"?', { name }),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       setDeleting(name);
       try {
         await deleteSkill(name);
@@ -225,7 +233,7 @@ export default function SkillsSection() {
         setDeleting(null);
       }
     },
-    [load, t],
+    [confirm, load, t],
   );
 
   const toggleEditorTag = useCallback((tag: string) => {
@@ -302,7 +310,13 @@ export default function SkillsSection() {
 
   const handleDeleteTag = useCallback(
     async (tag: string) => {
-      if (!window.confirm(t('Delete tag "{{name}}"?', { name: tag }))) return;
+      const ok = await confirm({
+        title: t('Delete tag "{{name}}"?', { name: tag }),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) return;
       try {
         await deleteSkillTag(tag);
         if (filterTag === tag) setFilterTag("all");
@@ -311,7 +325,7 @@ export default function SkillsSection() {
         setErrorMsg(err instanceof Error ? err.message : String(err));
       }
     },
-    [filterTag, load, t],
+    [confirm, filterTag, load, t],
   );
 
   // ── render ────────────────────────────────────────────────────────

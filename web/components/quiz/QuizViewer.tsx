@@ -21,8 +21,8 @@ import QuestionFollowupPanel, {
 import {
   isChoiceQuizQuestion,
   resolveChoiceAnswerKey,
-} from "@/lib/quiz-question-type";
-import { buildQuizFollowupConfig, type QuizQuestion } from "@/lib/quiz-types";
+} from "@/lib/types/quiz-question-type";
+import { buildQuizFollowupConfig, type QuizQuestion } from "@/lib/types/quiz-types";
 import {
   addEntryToCategory,
   createCategory,
@@ -31,8 +31,8 @@ import {
   updateNotebookEntry,
   upsertNotebookEntry,
   type NotebookCategory,
-} from "@/lib/notebook-api";
-import { recordQuizResults } from "@/lib/session-api";
+} from "@/lib/api/notebook-api";
+import { recordQuizResults } from "@/lib/api/session-api";
 import { shouldAppendEventContent } from "@/lib/stream";
 import {
   type StartTurnMessage,

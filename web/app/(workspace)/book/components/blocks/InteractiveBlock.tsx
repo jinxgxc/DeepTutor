@@ -3,8 +3,8 @@
 import VisualizationViewer from "@/components/visualize/VisualizationViewer";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
 import { useTranslation } from "react-i18next";
-import type { Block } from "@/lib/book-types";
-import type { VisualizeResult } from "@/lib/visualize-types";
+import type { Block } from "@/lib/types/book-types";
+import type { VisualizeResult } from "@/lib/types/visualize-types";
 
 export interface InteractiveBlockProps {
   block: Block;

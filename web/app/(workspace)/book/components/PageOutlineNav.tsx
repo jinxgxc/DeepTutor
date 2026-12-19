@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { Block, BlockType, BlockStatus } from "@/lib/book-types";
+import type { Block, BlockType, BlockStatus } from "@/lib/types/book-types";
 
 const TYPE_ICON: Record<BlockType, LucideIcon> = {
   text: AlignLeft,

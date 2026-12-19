@@ -24,7 +24,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { writeStoredLanguage } from "@/context/app-shell-storage";
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import { setTheme as applyThemePreference } from "@/lib/theme";
 
 type ServiceName = "llm" | "embedding" | "search";

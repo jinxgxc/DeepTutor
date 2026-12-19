@@ -16,11 +16,11 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAppShell } from "@/context/AppShellContext";
-import type { BookProposal } from "@/lib/book-types";
+import type { BookProposal } from "@/lib/types/book-types";
 import {
   listKnowledgeBases,
   type KnowledgeBaseSummary,
-} from "@/lib/knowledge-api";
+} from "@/lib/api/knowledge-api";
 import {
   getNotebook,
   listCategories,
@@ -30,13 +30,13 @@ import {
   type NotebookEntry,
   type NotebookRecordItem,
   type NotebookSummary,
-} from "@/lib/notebook-api";
+} from "@/lib/api/notebook-api";
 import {
   getSession,
   listSessions,
   type SessionMessage,
   type SessionSummary,
-} from "@/lib/session-api";
+} from "@/lib/api/session-api";
 
 type SourceTab = "knowledge" | "notebooks" | "questions" | "chats";
 

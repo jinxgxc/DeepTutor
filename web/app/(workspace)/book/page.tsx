@@ -13,7 +13,7 @@ import { useSearchParams } from "next/navigation";
 import { Loader2, MessageSquare } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { bookApi, openBookSocket } from "@/lib/book-api";
+import { bookApi, openBookSocket } from "@/lib/api/book-api";
 import type {
   Block,
   BlockType,
@@ -22,7 +22,7 @@ import type {
   BookProposal,
   Page,
   Spine,
-} from "@/lib/book-types";
+} from "@/lib/types/book-types";
 import {
   emptyBookProgress,
   progressHasActivity,

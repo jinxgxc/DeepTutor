@@ -13,8 +13,10 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAppShell } from "@/context/AppShellContext";
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import SpaceSectionHeader from "@/components/space/SpaceSectionHeader";
+import { LoadingState } from "@/components/ui/Spinner";
+import { useConfirm } from "@/context/ConfirmContext";
 
 const MarkdownRenderer = dynamic(
   () => import("@/components/common/MarkdownRenderer"),
@@ -93,6 +95,7 @@ async function readMemoryResponse(res: Response): Promise<MemoryApiData> {
 export default function MemorySection() {
   const { t } = useTranslation();
   const { activeSessionId, language } = useAppShell();
+  const confirm = useConfirm();
   const [data, setData] = useState<MemoryData>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -182,7 +185,13 @@ export default function MemorySection() {
   }, [activeSessionId, language, t]);
 
   const clearMemory = useCallback(async () => {
-    if (!window.confirm(t("Clear {{label}}?", { label: t(tab.label) }))) return;
+    const ok = await confirm({
+      title: t("Clear {{label}}?", { label: t(tab.label) }),
+      message: t("This action cannot be undone."),
+      confirmLabel: t("Clear"),
+      destructive: true,
+    });
+    if (!ok) return;
     setClearing(true);
     try {
       const res = await fetch(apiUrl("/api/v1/memory/clear"), {
@@ -197,7 +206,7 @@ export default function MemorySection() {
     } finally {
       setClearing(false);
     }
-  }, [activeTab, t, tab.label]);
+  }, [activeTab, confirm, t, tab.label]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -322,7 +331,7 @@ export default function MemorySection() {
       {/* Content */}
       {loading ? (
         <div className="flex min-h-[420px] items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
+          <LoadingState />
         </div>
       ) : activeView === "edit" ? (
         <div>

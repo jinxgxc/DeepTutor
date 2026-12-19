@@ -1,5 +1,5 @@
 import type { LLMSelection, StreamEvent } from "@/lib/unified-ws";
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import { invalidateClientCache, withClientCache } from "@/lib/client-cache";
 
 export interface SessionMessage {

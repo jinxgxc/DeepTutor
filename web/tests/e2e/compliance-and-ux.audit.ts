@@ -98,3 +98,194 @@ test.describe("Compliance :: Error Handling & UX Signals", () => {
     );
   });
 });
+
+test.describe("Compliance :: Shared UI Primitives", () => {
+  test("shared Modal dialog exposes role=dialog and aria-modal when opened", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE_URL}/knowledge`);
+    // The Knowledge page hosts the shared Modal (CreateKbModal). Open it via
+    // the create affordance if present; otherwise this assertion is skipped.
+    const createTriggers = [
+      page.getByRole("button", { name: /create/i }),
+      page.locator('[data-test="create-kb"]'),
+    ];
+    let opened = false;
+    for (const trigger of createTriggers) {
+      try {
+        if (await trigger.first().isVisible()) {
+          await trigger.first().click();
+          opened = true;
+          break;
+        }
+      } catch {}
+    }
+    if (!opened) {
+      test.skip(true, "Create-KB trigger not reachable in this environment");
+      return;
+    }
+    const dialog = page.locator('[role="dialog"][aria-modal="true"]');
+    await expect(
+      dialog.first(),
+      "Shared Modal must expose role=dialog + aria-modal",
+    ).toBeVisible();
+  });
+
+  test("primary buttons declare a visible focus-visible ring", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE_URL}/knowledge`);
+    const createTriggers = [
+      page.getByRole("button", { name: /create/i }),
+      page.locator('[data-test="create-kb"]'),
+    ];
+    let opened = false;
+    for (const trigger of createTriggers) {
+      try {
+        if (await trigger.first().isVisible()) {
+          await trigger.first().click();
+          opened = true;
+          break;
+        }
+      } catch {}
+    }
+    if (!opened) {
+      test.skip(true, "Create-KB trigger not reachable in this environment");
+      return;
+    }
+    const ringCount = await page.$$eval("button", (els) =>
+      els.filter((el) =>
+        (el.getAttribute("class") || "").includes("focus-visible:ring"),
+      ).length,
+    );
+    expect(
+      ringCount,
+      "Expected the shared Button to carry a focus-visible ring utility",
+    ).toBeGreaterThan(0);
+  });
+});
+
+test.describe("Compliance :: Chat Jump-to-Latest", () => {
+  test("jump-to-latest button, when present, is a labelled focusable control", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE_URL}/chat`, { waitUntil: "networkidle" });
+    await page.waitForSelector("main", { timeout: 5000 });
+    const jump = page.getByRole("button", { name: /jump to latest/i });
+    if ((await jump.count()) === 0) {
+      // No seeded chat messages in this environment — the button only shows
+      // when there are messages and the user has scrolled up.
+      test.skip(true, "No seeded chat messages in this environment");
+      return;
+    }
+    await expect(jump.first()).toBeVisible();
+  });
+});
+
+test.describe("Compliance :: Document Titles", () => {
+  test("routes set a distinct '<Page> · DeepTutor' document title", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE_URL}/knowledge`, { waitUntil: "networkidle" });
+    await page.waitForSelector("main", { timeout: 5000 });
+    // The client RouteTitle component sets the title after hydration.
+    await expect
+      .poll(async () => await page.title(), { timeout: 5000 })
+      .toMatch(/Knowledge.*DeepTutor/);
+  });
+});
+
+test.describe("Compliance :: Reduced Motion", () => {
+  test("overlays remain visible (not stuck hidden) under reduced motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${BASE_URL}/chat`, { waitUntil: "networkidle" });
+    await page.waitForSelector("main", { timeout: 5000 });
+
+    const palette = page.locator(
+      '[role="dialog"][aria-label="Command palette"]',
+    );
+    const modifier = process.platform === "darwin" ? "Meta" : "Control";
+
+    await expect(async () => {
+      await page.keyboard.press(`${modifier}+KeyK`);
+      await expect(palette.first()).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 10000 });
+
+    // Safety invariant: with motion reduced, the overlay must settle fully
+    // visible — never stuck at opacity 0 by a skipped entrance animation.
+    // Poll until opacity settles (covers any transient animation frame).
+    await expect
+      .poll(
+        async () =>
+          Number(
+            await palette
+              .first()
+              .evaluate((el) => getComputedStyle(el).opacity),
+          ),
+        {
+          message: "Overlay should settle fully opaque under reduced motion",
+          timeout: 3000,
+        },
+      )
+      .toBeGreaterThan(0.95);
+  });
+});
+
+test.describe("Compliance :: Error Resilience", () => {
+  test("unknown route renders a themed not-found with a recovery action", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE_URL}/this-route-does-not-exist-xyz`, {
+      waitUntil: "networkidle",
+    });
+    // The themed not-found uses role="alert" with a recovery button.
+    await expectAnyVisible(
+      [
+        page.getByRole("alert"),
+        page.getByRole("heading", { name: /not found/i }),
+        page.getByRole("button", { name: /home/i }),
+      ],
+      "Expected a themed not-found state with a recovery action",
+    );
+  });
+});
+
+test.describe("Compliance :: Command Palette", () => {
+  test("Cmd/Ctrl+K opens an accessible command dialog; Escape closes it", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE_URL}/chat`, { waitUntil: "networkidle" });
+    await page.waitForSelector("main", { timeout: 5000 });
+
+    // Scope to the command palette specifically (other dialogs may exist).
+    const palette = page.locator(
+      '[role="dialog"][aria-label="Command palette"]',
+    );
+    const modifier = process.platform === "darwin" ? "Meta" : "Control";
+
+    // The global ⌘K listener attaches on hydration; a cold-load keypress can
+    // race it. Retry the shortcut until the palette opens (or time out).
+    await expect(async () => {
+      await page.keyboard.press(`${modifier}+KeyK`);
+      await expect(palette.first()).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 10000 });
+
+    const combobox = palette.locator('[role="combobox"]');
+    await expect(
+      combobox.first(),
+      "Command palette should expose a role=combobox input",
+    ).toBeVisible();
+
+    // Typing should keep the listbox present without errors.
+    await combobox.first().fill("book");
+    await expect(palette.locator('[role="listbox"]').first()).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(
+      palette.first(),
+      "Escape should close the command palette",
+    ).toBeHidden();
+  });
+});

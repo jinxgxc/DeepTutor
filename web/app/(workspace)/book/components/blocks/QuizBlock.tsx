@@ -5,12 +5,12 @@ import { CheckCircle2, Eye, EyeOff, XCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
-import type { Block } from "@/lib/book-types";
+import type { Block } from "@/lib/types/book-types";
 import {
   isChoiceQuizQuestion,
   normalizeQuizQuestionType,
   resolveChoiceAnswerKey,
-} from "@/lib/quiz-question-type";
+} from "@/lib/types/quiz-question-type";
 
 export interface QuizAttemptArgs {
   questionId?: string;

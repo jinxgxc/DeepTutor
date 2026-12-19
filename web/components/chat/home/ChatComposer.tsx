@@ -31,16 +31,16 @@ import {
 import { useTranslation } from "react-i18next";
 import type { SelectedHistorySession } from "@/components/chat/HistorySessionPicker";
 import type { SelectedQuestionEntry } from "@/components/chat/QuestionBankPicker";
-import type { SelectedRecord } from "@/lib/notebook-selection-types";
-import type { DeepQuestionFormConfig } from "@/lib/quiz-types";
-import type { MathAnimatorFormConfig } from "@/lib/math-animator-types";
-import type { VisualizeFormConfig } from "@/lib/visualize-types";
+import type { SelectedRecord } from "@/lib/types/notebook-selection-types";
+import type { DeepQuestionFormConfig } from "@/lib/types/quiz-types";
+import type { MathAnimatorFormConfig } from "@/lib/types/math-animator-types";
+import type { VisualizeFormConfig } from "@/lib/types/visualize-types";
 import type { LLMSelection } from "@/lib/unified-ws";
 import type { LLMOption } from "@/lib/llm-options";
 import type {
   DeepResearchFormConfig,
   ResearchSource,
-} from "@/lib/research-types";
+} from "@/lib/types/research-types";
 import ChatSpaceMenu from "@/components/chat/space/ChatSpaceMenu";
 import type { SpaceMemoryFile } from "@/lib/space-items";
 import type { SelectedBookReference } from "@/lib/book-references";

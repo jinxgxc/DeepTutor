@@ -3,7 +3,7 @@
 import { Check, Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type SessionSummary } from "@/lib/session-api";
+import { type SessionSummary } from "@/lib/api/session-api";
 import { normalizeMessageContent, truncateText } from "@/lib/message-content";
 
 type SessionRuntimeStatus =

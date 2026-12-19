@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { Loader2 } from "lucide-react";
 import { useKnowledgeBases } from "@/hooks/useKnowledgeBases";
+import { useConfirm } from "@/context/ConfirmContext";
+import { LoadingState } from "@/components/ui/Spinner";
 import KnowledgeBaseList from "./KnowledgeBaseList";
 import KnowledgeBaseDetail from "./KnowledgeBaseDetail";
 import CreateKbModal from "./CreateKbModal";
@@ -14,6 +15,7 @@ export default function KnowledgePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialKb = searchParams.get("kb");
+  const confirm = useConfirm();
 
   const {
     kbs,
@@ -95,7 +97,13 @@ export default function KnowledgePage() {
 
   const handleDelete = useCallback(
     async (name: string) => {
-      if (!window.confirm(t('Delete knowledge base "{{name}}"?', { name }))) {
+      const ok = await confirm({
+        title: t('Delete knowledge base "{{name}}"?', { name }),
+        message: t("This action cannot be undone."),
+        confirmLabel: t("Delete"),
+        destructive: true,
+      });
+      if (!ok) {
         return;
       }
       try {
@@ -105,7 +113,7 @@ export default function KnowledgePage() {
         setError(err instanceof Error ? err.message : String(err));
       }
     },
-    [deleteKb, explicitSelection, setError, t],
+    [confirm, deleteKb, explicitSelection, setError, t],
   );
 
   const handleUpload = useCallback(
@@ -157,7 +165,7 @@ export default function KnowledgePage() {
 
       {loading ? (
         <div className="flex flex-1 items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
+          <LoadingState />
         </div>
       ) : (
         <div className="flex min-h-0 flex-1">

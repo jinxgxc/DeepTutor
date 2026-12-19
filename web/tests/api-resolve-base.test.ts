@@ -5,10 +5,10 @@ import assert from "node:assert/strict";
 // read at module-load time and the module throws if it's missing.
 process.env.NEXT_PUBLIC_API_BASE = "http://localhost:8001/api";
 
-let apiModulePromise: Promise<typeof import("../lib/api")> | null = null;
+let apiModulePromise: Promise<typeof import("../lib/api/api")> | null = null;
 
-async function loadApiModule(): Promise<typeof import("../lib/api")> {
-  apiModulePromise ??= import("../lib/api");
+async function loadApiModule(): Promise<typeof import("../lib/api/api")> {
+  apiModulePromise ??= import("../lib/api/api");
   return apiModulePromise;
 }
 

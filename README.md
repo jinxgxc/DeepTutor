@@ -668,14 +668,17 @@ deeptutor run deep_research "Attention mechanisms in transformers"
 deeptutor run visualize "Draw the architecture of a transformer"
 ```
 
-**Interactive REPL** — A persistent chat session with live mode switching:
+**Interactive REPL** — A persistent chat session with live mode switching, command history, and Tab-completion:
 
 ```bash
 deeptutor chat --capability deep_solve --kb my-kb
 # Inside the REPL: /cap, /tool, /kb, /history, /notebook, /config to switch on the fly
+# /help lists all commands · /regenerate re-runs the last message · /multiline for multi-line input
 ```
 
-**Knowledge base lifecycle** — Build, query, and manage RAG-ready collections entirely from the terminal:
+The REPL is powered by `prompt_toolkit`: press ↑/↓ to recall previous inputs (persisted across runs), `Ctrl-R` to reverse-search history, and `Tab` to autocomplete slash-commands and their arguments (live tool and capability names included). It degrades gracefully to plain input in non-interactive shells, pipes, and CI.
+
+**Knowledge base lifecycle** — Build, query, and manage RAG-ready collections entirely from the terminal. Long-running operations (indexing, search) show a live progress spinner, auto-disabled for `--format json` and non-interactive shells:
 
 ```bash
 deeptutor kb create my-kb --doc textbook.pdf       # Create from document
@@ -771,7 +774,8 @@ deeptutor session open <id>                         # Resume in REPL
 | Command | Description |
 |:---|:---|
 | `deeptutor config show` | Print current configuration summary |
-| `deeptutor plugin list` | List registered tools and capabilities |
+| `deeptutor plugin list` | List registered tools, capabilities, and discovered plugins |
+| `deeptutor plugin new <name>` | Scaffold a new directory-based plugin |
 | `deeptutor plugin info <name>` | Show tool or capability details |
 | `deeptutor provider login <provider>` | Provider auth (`openai-codex` OAuth login; `github-copilot` validates an existing Copilot auth session) |
 

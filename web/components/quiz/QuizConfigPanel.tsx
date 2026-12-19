@@ -7,7 +7,7 @@ import {
   summarizeQuizConfig,
   type DeepQuestionFormConfig,
   type DeepQuestionMode,
-} from "@/lib/quiz-types";
+} from "@/lib/types/quiz-types";
 import {
   CollapsibleConfigSection,
   Field,

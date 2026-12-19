@@ -1,4 +1,4 @@
-import { apiUrl, wsUrl } from "@/lib/api";
+import { apiUrl, wsUrl } from "@/lib/api/api";
 import type {
   Book,
   BookDetail,
@@ -6,7 +6,7 @@ import type {
   Page,
   Spine,
   Block,
-} from "@/lib/book-types";
+} from "@/lib/types/book-types";
 
 const BASE = "/api/v1/book";
 

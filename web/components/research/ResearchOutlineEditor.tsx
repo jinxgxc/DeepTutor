@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { Plus, Play, Trash2, Loader2, CheckCircle2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { OutlineItem } from "@/lib/research-types";
+import type { OutlineItem } from "@/lib/types/research-types";
 
 type OutlineStatus = "editing" | "researching" | "done";
 

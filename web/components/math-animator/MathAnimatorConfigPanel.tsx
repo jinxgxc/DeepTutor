@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import {
   summarizeMathAnimatorConfig,
   type MathAnimatorFormConfig,
-} from "@/lib/math-animator-types";
+} from "@/lib/types/math-animator-types";
 import {
   CollapsibleConfigSection,
   Field,

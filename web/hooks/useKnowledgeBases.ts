@@ -14,7 +14,7 @@ import {
   type KnowledgeTaskResponse,
   type KnowledgeUploadPolicy,
   type RagProviderSummary,
-} from "@/lib/knowledge-api";
+} from "@/lib/api/knowledge-api";
 import {
   DEFAULT_UPLOAD_POLICY,
   type KnowledgeBase,

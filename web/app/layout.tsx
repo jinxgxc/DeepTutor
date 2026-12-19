@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Lora } from "next/font/google";
 import "./globals.css";
-import ThemeScript from "@/components/ThemeScript";
+import ThemeScript from "@/components/common/ThemeScript";
 import { AppShellProvider } from "@/context/AppShellContext";
+import { ConfirmProvider } from "@/context/ConfirmContext";
+import { ToastProvider } from "@/context/ToastContext";
 import { I18nClientBridge } from "@/i18n/I18nClientBridge";
 
 const fontSans = Plus_Jakarta_Sans({
@@ -18,7 +20,6 @@ const fontSerif = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "DeepTutor",
   description: "Agent-native intelligent learning companion",
   icons: {
     icon: [
@@ -46,7 +47,11 @@ export default function RootLayout({
       </head>
       <body className="font-sans bg-[var(--background)] text-[var(--foreground)]">
         <AppShellProvider>
-          <I18nClientBridge>{children}</I18nClientBridge>
+          <I18nClientBridge>
+            <ToastProvider>
+              <ConfirmProvider>{children}</ConfirmProvider>
+            </ToastProvider>
+          </I18nClientBridge>
         </AppShellProvider>
       </body>
     </html>

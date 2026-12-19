@@ -1,10 +1,10 @@
 import { useState, useCallback } from "react";
-import { listNotebooks, getNotebook } from "@/lib/notebook-api";
+import { listNotebooks, getNotebook } from "@/lib/api/notebook-api";
 import {
   Notebook,
   NotebookRecord,
   SelectedRecord,
-} from "@/lib/notebook-selection-types";
+} from "@/lib/types/notebook-selection-types";
 
 /**
  * Hook for managing notebook and record selection across notebook pickers.

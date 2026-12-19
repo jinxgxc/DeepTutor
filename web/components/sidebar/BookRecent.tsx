@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 
 interface RecentBook {
   id: string;

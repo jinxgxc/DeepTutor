@@ -12,7 +12,7 @@ import {
   NotebookRecord,
   SelectedRecord,
   getTypeColor,
-} from "@/lib/notebook-selection-types";
+} from "@/lib/types/notebook-selection-types";
 import { useTranslation } from "react-i18next";
 
 interface NotebookSelectorProps {

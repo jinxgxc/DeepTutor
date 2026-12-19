@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Code2, Expand, Image as ImageIcon, Timer, Video } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { apiUrl } from "@/lib/api";
-import type { MathAnimatorResult } from "@/lib/math-animator-types";
+import { apiUrl } from "@/lib/api/api";
+import type { MathAnimatorResult } from "@/lib/types/math-animator-types";
 
 export default function MathAnimatorViewer({
   result,

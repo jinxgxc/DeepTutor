@@ -16,7 +16,7 @@ import {
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Book, BookStatus } from "@/lib/book-types";
+import type { Book, BookStatus } from "@/lib/types/book-types";
 
 const STATUS_STYLES: Record<
   BookStatus,

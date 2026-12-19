@@ -12,7 +12,7 @@
  *   overview (engine-injected) → compilation (per-page block stream)
  */
 
-import type { BookWsEvent } from "@/lib/book-api";
+import type { BookWsEvent } from "@/lib/api/book-api";
 
 export type StageId =
   | "ideation"

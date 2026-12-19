@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { listSessions, type SessionSummary } from "@/lib/session-api";
+import { listSessions, type SessionSummary } from "@/lib/api/session-api";
 import { normalizeMessageContent, truncateText } from "@/lib/message-content";
 
 export interface SelectedHistorySession {

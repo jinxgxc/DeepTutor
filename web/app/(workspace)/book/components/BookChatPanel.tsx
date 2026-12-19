@@ -18,7 +18,7 @@ import {
 import { useTranslation } from "react-i18next";
 import AssistantResponse from "@/components/common/AssistantResponse";
 import { useAppShell } from "@/context/AppShellContext";
-import { getSession } from "@/lib/session-api";
+import { getSession } from "@/lib/api/session-api";
 import {
   ATTACHMENT_ACCEPT,
   classifyFile,
@@ -38,7 +38,7 @@ import {
   type StreamEvent,
 } from "@/lib/unified-ws";
 import type { MessageAttachment } from "@/context/UnifiedChatContext";
-import type { Page, Book } from "@/lib/book-types";
+import type { Page, Book } from "@/lib/types/book-types";
 
 interface ChatMessage {
   role: "user" | "assistant";

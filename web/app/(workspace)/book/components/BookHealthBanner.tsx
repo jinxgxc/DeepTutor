@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, RefreshCcw, X, ScrollText } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { bookApi } from "@/lib/book-api";
+import { bookApi } from "@/lib/api/book-api";
 
 export interface BookHealthBannerProps {
   bookId: string | null;

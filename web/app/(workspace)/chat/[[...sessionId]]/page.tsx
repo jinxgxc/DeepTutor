@@ -20,11 +20,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { SelectedRecord } from "@/lib/notebook-selection-types";
+import type { SelectedRecord } from "@/lib/types/notebook-selection-types";
 import type { SelectedHistorySession } from "@/components/chat/HistorySessionPicker";
 import type { SelectedQuestionEntry } from "@/components/chat/QuestionBankPicker";
 import ChatComposer from "@/components/chat/home/ChatComposer";
 import { ChatMessageList } from "@/components/chat/home/ChatMessages";
+import { JumpToLatestButton } from "@/components/chat/home/JumpToLatestButton";
 // Imported eagerly so the drawer shell is always mounted off-screen —
 // clicking a chip becomes a single CSS class flip, no chunk fetch + double
 // render. The heavy renderers inside still load lazily.
@@ -48,6 +49,7 @@ import {
   MAX_TOTAL_ATTACHMENT_BYTES,
 } from "@/lib/doc-attachments";
 import { useChatAutoScroll } from "@/hooks/useChatAutoScroll";
+import { useToast } from "@/context/ToastContext";
 import { useMeasuredHeight } from "@/hooks/useMeasuredHeight";
 import {
   loadCapabilityPlaygroundConfigs,
@@ -58,17 +60,17 @@ import {
   DEFAULT_QUIZ_CONFIG,
   buildQuizWSConfig,
   type DeepQuestionFormConfig,
-} from "@/lib/quiz-types";
+} from "@/lib/types/quiz-types";
 import {
   DEFAULT_MATH_ANIMATOR_CONFIG,
   buildMathAnimatorWSConfig,
   type MathAnimatorFormConfig,
-} from "@/lib/math-animator-types";
+} from "@/lib/types/math-animator-types";
 import {
   DEFAULT_VISUALIZE_CONFIG,
   buildVisualizeWSConfig,
   type VisualizeFormConfig,
-} from "@/lib/visualize-types";
+} from "@/lib/types/visualize-types";
 import {
   buildResearchWSConfig,
   createEmptyResearchConfig,
@@ -76,8 +78,8 @@ import {
   type DeepResearchFormConfig,
   type OutlineItem,
   type ResearchSource,
-} from "@/lib/research-types";
-import { listKnowledgeBases } from "@/lib/knowledge-api";
+} from "@/lib/types/research-types";
+import { listKnowledgeBases } from "@/lib/api/knowledge-api";
 import { listLLMOptions, type LLMOption } from "@/lib/llm-options";
 import { downloadChatMarkdown } from "@/lib/chat-export";
 import type { SpaceMemoryFile } from "@/lib/space-items";
@@ -259,6 +261,7 @@ export default function ChatPage() {
   const params = useParams<{ sessionId?: string[] }>();
   const router = useRouter();
   const { t } = useTranslation();
+  const toast = useToast();
   const sessionIdParam = params.sessionId?.[0] ?? null;
   const { setActiveSessionId, language: appLanguage } = useAppShell();
 
@@ -458,6 +461,8 @@ export default function ChatPage() {
     endRef: messagesEndRef,
     shouldAutoScrollRef,
     handleScroll: handleMessagesScroll,
+    scrollToBottom,
+    isAtBottom,
   } = useChatAutoScroll({
     hasMessages,
     isStreaming: state.isStreaming,
@@ -466,14 +471,19 @@ export default function ChatPage() {
     lastMessageContent: lastMessage?.content,
     lastEventCount: lastMessage?.events?.length,
   });
-  const copyAssistantMessage = useCallback(async (content: string) => {
-    if (!content.trim()) return;
-    try {
-      await navigator.clipboard.writeText(content);
-    } catch (error) {
-      console.error("Failed to copy assistant message:", error);
-    }
-  }, []);
+  const copyAssistantMessage = useCallback(
+    async (content: string) => {
+      if (!content.trim()) return;
+      try {
+        await navigator.clipboard.writeText(content);
+        toast.success(t("Copied"));
+      } catch (error) {
+        console.error("Failed to copy assistant message:", error);
+        toast.error(t("Failed to copy to clipboard"));
+      }
+    },
+    [t, toast],
+  );
   const handleAnswerNow = useCallback(
     (
       snapshot?: MessageRequestSnapshot,
@@ -1254,37 +1264,46 @@ export default function ChatPage() {
             </div>
           </div>
         ) : (
-          <div
-            ref={messagesContainerRef}
-            data-chat-scroll-root="true"
-            onScroll={handleMessagesScroll}
-            className={`mx-auto w-full flex-1 min-h-0 space-y-7 overflow-y-auto pr-4 [scrollbar-gutter:stable] ${hasMessages ? "pt-0" : "pt-2 pb-6"}`}
-            style={
-              hasMessages
-                ? (() => {
-                    const maskImage =
-                      "linear-gradient(to bottom, transparent 0px, #000 32px, #000 calc(100% - 40px), transparent 100%)";
-                    return {
-                      paddingBottom: "4px",
-                      WebkitMaskImage: maskImage,
-                      maskImage,
-                    };
-                  })()
-                : undefined
-            }
-          >
-            <ChatMessageList
-              messages={state.messages}
-              isStreaming={state.isStreaming}
-              sessionId={state.sessionId}
-              language={state.language}
-              onAnswerNow={handleAnswerNow}
-              onCopyAssistantMessage={copyAssistantMessage}
-              onRegenerateMessage={handleRegenerateMessage}
-              onConfirmOutline={handleConfirmOutline}
-              onPreviewAttachment={handlePreviewMessageAttachment}
+          <div className="relative flex flex-1 min-h-0 flex-col">
+            <div
+              ref={messagesContainerRef}
+              data-chat-scroll-root="true"
+              onScroll={handleMessagesScroll}
+              className={`mx-auto w-full flex-1 min-h-0 space-y-7 overflow-y-auto pr-4 [scrollbar-gutter:stable] ${hasMessages ? "pt-0" : "pt-2 pb-6"}`}
+              style={
+                hasMessages
+                  ? (() => {
+                      const maskImage =
+                        "linear-gradient(to bottom, transparent 0px, #000 32px, #000 calc(100% - 40px), transparent 100%)";
+                      return {
+                        paddingBottom: "4px",
+                        WebkitMaskImage: maskImage,
+                        maskImage,
+                      };
+                    })()
+                  : undefined
+              }
+            >
+              <ChatMessageList
+                messages={state.messages}
+                isStreaming={state.isStreaming}
+                sessionId={state.sessionId}
+                language={state.language}
+                onAnswerNow={handleAnswerNow}
+                onCopyAssistantMessage={copyAssistantMessage}
+                onRegenerateMessage={handleRegenerateMessage}
+                onConfirmOutline={handleConfirmOutline}
+                onPreviewAttachment={handlePreviewMessageAttachment}
+              />
+              <div ref={messagesEndRef} className="h-px w-full shrink-0" />
+            </div>
+            <JumpToLatestButton
+              visible={hasMessages && !isAtBottom}
+              onClick={() => {
+                shouldAutoScrollRef.current = true;
+                scrollToBottom("smooth");
+              }}
             />
-            <div ref={messagesEndRef} className="h-px w-full shrink-0" />
           </div>
         )}
 

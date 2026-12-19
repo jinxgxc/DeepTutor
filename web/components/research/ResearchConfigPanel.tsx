@@ -6,8 +6,8 @@ import type {
   DeepResearchFormConfig,
   ResearchDepth,
   ResearchMode,
-} from "@/lib/research-types";
-import { summarizeResearchConfig } from "@/lib/research-types";
+} from "@/lib/types/research-types";
+import { summarizeResearchConfig } from "@/lib/types/research-types";
 import {
   CollapsibleConfigSection,
   Field,

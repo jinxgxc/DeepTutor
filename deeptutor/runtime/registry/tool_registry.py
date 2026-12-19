@@ -50,6 +50,30 @@ class ToolRegistry:
                 continue
             self.register(tool)
 
+    def load_plugins(self) -> None:
+        """Discover and register tool-type plugins.
+
+        Degrades gracefully if the plugin loader is unavailable.
+        """
+        try:
+            from deeptutor.plugins.loader import discover_plugins, load_plugin_tool
+        except Exception:
+            logger.debug("Plugin loader unavailable; skipping tool plugins.", exc_info=True)
+            return
+
+        for manifest in discover_plugins():
+            if not manifest.is_tool:
+                continue
+            if manifest.name in self._tools:
+                continue
+            try:
+                tool = load_plugin_tool(manifest)
+            except Exception:
+                logger.warning("Failed to load tool plugin %s", manifest.name, exc_info=True)
+                continue
+            if tool is not None and tool.name not in self._tools:
+                self.register(tool)
+
     def _resolve_request(
         self,
         name: str,
@@ -146,4 +170,5 @@ def get_tool_registry() -> ToolRegistry:
     if _default_registry is None:
         _default_registry = ToolRegistry()
         _default_registry.load_builtins()
+        _default_registry.load_plugins()
     return _default_registry

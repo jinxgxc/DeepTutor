@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Upload } from "lucide-react";
-import type { KnowledgeUploadPolicy } from "@/lib/knowledge-api";
+import type { KnowledgeUploadPolicy } from "@/lib/api/knowledge-api";
 import {
   kbIsUploadable,
   kbNeedsReindex,

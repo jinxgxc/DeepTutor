@@ -23,7 +23,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { apiUrl } from "@/lib/api";
+import { apiUrl } from "@/lib/api/api";
 import AssistantResponse from "@/components/common/AssistantResponse";
 import MarkdownRenderer from "@/components/common/MarkdownRenderer";
 import ProcessLogs from "@/components/common/ProcessLogs";
@@ -32,7 +32,7 @@ import {
   extractBase64FromDataUrl,
   readFileAsDataUrl,
 } from "@/lib/file-attachments";
-import { listKnowledgeBases } from "@/lib/knowledge-api";
+import { listKnowledgeBases } from "@/lib/api/knowledge-api";
 import type { StreamEvent } from "@/lib/unified-ws";
 import {
   filterFrontendTools,
@@ -50,7 +50,7 @@ import {
   validateResearchConfig,
   type DeepResearchFormConfig,
   type ResearchSource,
-} from "@/lib/research-types";
+} from "@/lib/types/research-types";
 
 /* ------------------------------------------------------------------ */
 /*  Icon maps — consistent with chat page                              */

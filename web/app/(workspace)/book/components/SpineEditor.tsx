@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Chapter, ContentType, Spine } from "@/lib/book-types";
+import type { Chapter, ContentType, Spine } from "@/lib/types/book-types";
 
 /**
  * Each chapter declares a *content type* — a hint to the SectionArchitect

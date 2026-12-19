@@ -1,6 +1,6 @@
 "use client";
 
-import type { Block } from "@/lib/book-types";
+import type { Block } from "@/lib/types/book-types";
 
 interface TimelineEvent {
   date?: string;
